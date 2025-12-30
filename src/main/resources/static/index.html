@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Course Management System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            padding: 40px;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            width: 500px;
+            margin: auto;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 8px 0;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 8px 15px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .add-btn {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .view-btn {
+            background-color: #007bff;
+            color: white;
+            margin-left: 10px;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Course Management System</h2>
+
+    <input id="name" placeholder="Course Name">
+    <input id="instructor" placeholder="Instructor Name">
+    <input id="credits" type="number" placeholder="Credits">
+
+    <button class="add-btn" onclick="addCourse()">Add Course</button>
+    <button class="view-btn" onclick="loadCourses()">View Courses</button>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Course</th>
+            <th>Instructor</th>
+            <th>Credits</th>
+        </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+
+</div>
+
+<script>
+    const API = "http://localhost:8081/courses";
+
+    function addCourse() {
+        fetch(API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                name: document.getElementById("name").value,
+                instructor: document.getElementById("instructor").value,
+                credits: document.getElementById("credits").value
+            })
+        }).then(() => loadCourses());
+    }
+
+    function loadCourses() {
+        fetch(API)
+        .then(res => res.json())
+        .then(data => {
+            let rows = "";
+            data.forEach(c => {
+                rows += `
+                <tr>
+                    <td>${c.id}</td>
+                    <td>${c.name}</td>
+                    <td>${c.instructor}</td>
+                    <td>${c.credits}</td>
+                </tr>`;
+            });
+            document.getElementById("tableBody").innerHTML = rows;
+        });
+    }
+</script>
+
+</body>
+</html>
